@@ -43,8 +43,6 @@ function getBangkokTime() {
 export default {
   async scheduled(event, env, ctx) {
     const now = getBangkokTime();
-    const currentHours = now.getHours().toString().padStart(2, '0');
-    const currentMinutes = now.getMinutes().toString().padStart(2, '0');
     const currentTotalMinutes = now.getHours() * 60 + now.getMinutes();
 
     for (const [eventTime, eventName] of EVENTS) {
@@ -52,25 +50,19 @@ export default {
       const eventTotalMinutes = eventHours * 60 + eventMinutes;
       const diffMinutes = eventTotalMinutes - currentTotalMinutes;
 
-      if ([0, 1, 2, 3, 4, 5, 10].includes(diffMinutes)) {
-        let content = '';
-        let title = '';
+      // แจ้งเตือนเฉพาะช่วง 10 นาที และ 3 นาที
+      if (diffMinutes === 10 || diffMinutes === 3) {
+        let content = `⏰ อีก ${diffMinutes} นาที\n**${eventName}**\nเวลาเริ่มกิจกรรม ${eventTime} น.`;
 
-        if (diffMinutes === 0) {
-          title = '🚨 กิจกรรมเริ่มแล้ว!';
-          content = `@everyone **${eventName}** เริ่มกิจกรรมแล้วตอนนี้ (${eventTime} น.)`;
-        } else {
-          title = `⏰ อีก ${diffMinutes} นาที`;
-          content = `**${eventName}**\nเวลาเริ่มกิจกรรม ${eventTime} น.`;
-          if ([1, 3, 10].includes(diffMinutes)) {
-            content = `@everyone ` + content;
-          }
+        // แท็ก @everyone เฉพาะช่วงที่กำหนด
+        if (diffMinutes === 10 || diffMinutes === 3) {
+          content = `@everyone ` + content;
         }
 
         const embed = {
-          title: title,
+          title: `⏰ อีก ${diffMinutes} นาที`,
           description: content,
-          color: diffMinutes === 0 ? 0xe74c3c : 0x3498db
+          color: 0x3498db
         };
 
         if (env.DISCORD_WEBHOOK_URL) {

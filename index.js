@@ -15,17 +15,21 @@ const EVENTS = [
   ["18:20", "โดรนส่งของ (อีปิก)"],
   ["19:00", "บุกคลังอาวุธ - แก๊ง"],
   ["20:00", "ปล้นท่าเรือ"],
-  ["20:20", "โดรนส่งของ (หายาก)"],
+  ["25:20", "โดรนส่งของ (หายาก)"],
   ["21:00", "บุกคลังอาวุธ - แก๊ง"],
   ["22:00", "ปล้นท่าเรือ"],
   ["22:20", "โดรนส่งของ (ตำนาน)"],
   ["23:20", "โดรนส่งของ (ไม่ธรรมดา)"]
 ];
 
-async function sendDiscordMessage(webhookUrl, content, embed) {
+async function sendDiscordMessage(webhookUrl, content) {
   const payload = {
     content: content,
-    embeds: embed ? [embed] : undefined
+    embeds: [{
+      title: content.includes('10 นาที') ? '⏰ อีก 10 นาที' : '⏰ อีก 3 นาที',
+      description: content,
+      color: 0x3498db
+    }]
   };
   await fetch(webhookUrl, {
     method: 'POST',
@@ -42,6 +46,8 @@ function getBangkokTime() {
 
 export default {
   async scheduled(event, env, ctx) {
+    if (!env.DISCORD_WEBHOOK_URL) return;
+
     const now = getBangkokTime();
     const currentTotalMinutes = now.getHours() * 60 + now.getMinutes();
 
@@ -50,24 +56,10 @@ export default {
       const eventTotalMinutes = eventHours * 60 + eventMinutes;
       const diffMinutes = eventTotalMinutes - currentTotalMinutes;
 
-      // แจ้งเตือนเฉพาะช่วง 10 นาที และ 3 นาที
+      // เช็กเฉพาะนาทีที่ 10 และ 3 เท่านั้น
       if (diffMinutes === 10 || diffMinutes === 3) {
-        let content = `⏰ อีก ${diffMinutes} นาที\n**${eventName}**\nเวลาเริ่มกิจกรรม ${eventTime} น.`;
-
-        // แท็ก @everyone เฉพาะช่วงที่กำหนด
-        if (diffMinutes === 10 || diffMinutes === 3) {
-          content = `@everyone ` + content;
-        }
-
-        const embed = {
-          title: `⏰ อีก ${diffMinutes} นาที`,
-          description: content,
-          color: 0x3498db
-        };
-
-        if (env.DISCORD_WEBHOOK_URL) {
-          await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, content, embed);
-        }
+        const content = `@everyone ⏰ อีก ${diffMinutes} นาที\n**${eventName}**\nเวลาเริ่ม ${eventTime} น.`;
+        await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, content);
       }
     }
   }

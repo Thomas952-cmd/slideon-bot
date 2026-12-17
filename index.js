@@ -45,6 +45,17 @@ function getBangkokTime() {
 }
 
 export default {
+  // รองรับการกดเข้า URL เพื่อทดสอบส่งข้อความทันที
+  async fetch(request, env, ctx) {
+    if (!env.DISCORD_WEBHOOK_URL) {
+      return new Response("Missing DISCORD_WEBHOOK_URL", { status: 500 });
+    }
+    const testContent = `@everyone �� ระบบบอทพร้อมทำงาน (Test Message)`;
+    await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, testContent);
+    return new Response("Test message sent to Discord!", { status: 200 });
+  },
+
+  // รองรับการทำงานตามเวลา Cron Trigger
   async scheduled(event, env, ctx) {
     if (!env.DISCORD_WEBHOOK_URL) return;
 
@@ -56,7 +67,6 @@ export default {
       const eventTotalMinutes = eventHours * 60 + eventMinutes;
       const diffMinutes = eventTotalMinutes - currentTotalMinutes;
 
-      // เช็กเฉพาะนาทีที่ 10 และ 3 เท่านั้น
       if (diffMinutes === 10 || diffMinutes === 3) {
         const content = `@everyone ⏰ อีก ${diffMinutes} นาที\n**${eventName}**\nเวลาเริ่ม ${eventTime} น.`;
         await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, content);

@@ -22,11 +22,11 @@ const EVENTS = [
   ["23:20", "โดรนส่งของ (ไม่ธรรมดา)"]
 ];
 
-async function sendDiscordMessage(webhookUrl, content) {
+async function sendDiscordMessage(webhookUrl, content, title) {
   const payload = {
     content: content,
     embeds: [{
-      title: content.includes('10 นาที') ? '⏰ อีก 10 นาที' : '⏰ อีก 3 นาที',
+      title: title,
       description: content,
       color: 0x3498db
     }]
@@ -58,12 +58,12 @@ export default {
     if (!env.DISCORD_WEBHOOK_URL) {
       return new Response("Missing DISCORD_WEBHOOK_URL", { status: 500 });
     }
-    const testContent = `@everyone 🤖 ระบบบอทดั้งเดิมพร้อมทำงาน\n` +
-      `⏰ อีก 10 นาที\nชื่อกิจกรรม: บุกคลังอาวุธ - แก๊ง\n\n` +
+    const testContent = `🤖 ระบบบอทพร้อมทำงาน\n` +
+      `⏰ อีก 3 นาที\nชื่อกิจกรรม: บุกคลังอาวุธ - แก๊ง\n\n` +
       `เวลาเริ่มกิจกรรม\nเวลา\n11:00 น.\n\n` +
       formatFooter(getBangkokTime());
     
-    await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, testContent);
+    await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, testContent, '⏰ แจ้งเตือนกิจกรรม');
     return new Response("Test message sent!", { status: 200 });
   },
 
@@ -81,8 +81,9 @@ export default {
       const eventTotalMinutes = eventHours * 60 + eventMinutes;
       const diffMinutes = eventTotalMinutes - currentTotalMinutes;
 
-      if (diffMinutes === 10 || diffMinutes === 3) {
-        const content = `@everyone ⏰ อีก ${diffMinutes} นาที\n` +
+      if ([10, 5, 4, 3, 2, 1].includes(diffMinutes)) {
+        const tagEveryone = [10, 5].includes(diffMinutes) ? '@everyone ' : '';
+        const content = `${tagEveryone}⏰ อีก ${diffMinutes} นาที\n` +
           `**${eventName}**\n\n` +
           `**เวลาเริ่มกิจกรรม**\n` +
           `**เวลา**\n` +
@@ -90,7 +91,7 @@ export default {
           `ถัดไป: ${nextEvent}\n` +
           formatFooter(now);
 
-        await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, content);
+        await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, content, `⏰ อีก ${diffMinutes} นาที`);
       }
     }
   }

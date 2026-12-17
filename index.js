@@ -1,4 +1,4 @@
-const EVENTS = [
+constEVENTS = [
   ["11:00", "บุกคลังอาวุธ - แก๊ง"],
   ["11:20", "โดรนส่งของ (ไม่ธรรมดา)"],
   ["12:00", "ปล้นท่าเรือ"],
@@ -15,7 +15,7 @@ const EVENTS = [
   ["18:20", "โดรนส่งของ (อีปิก)"],
   ["19:00", "บุกคลังอาวุธ - แก๊ง"],
   ["20:00", "ปล้นท่าเรือ"],
-  ["25:20", "โดรนส่งของ (หายาก)"],
+  ["20:20", "โดรนส่งของ (หายาก)"],
   ["21:00", "บุกคลังอาวุธ - แก๊ง"],
   ["22:00", "ปล้นท่าเรือ"],
   ["22:20", "โดรนส่งของ (ตำนาน)"],
@@ -44,31 +44,52 @@ function getBangkokTime() {
   return new Date(utc + (3600000 * 7));
 }
 
+function formatFooter(date) {
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  const hh = String(date.getHours()).padStart(2, '0');
+  const min = String(date.getMinutes()).padStart(2, '0');
+  return `SLIDEON BOT • ${yyyy}-${mm}-${dd}|${hh}:${min}|X | วันนี้ เวลา ${hh}:${min}`;
+}
+
 export default {
-  // รองรับการกดเข้า URL เพื่อทดสอบส่งข้อความทันที
   async fetch(request, env, ctx) {
     if (!env.DISCORD_WEBHOOK_URL) {
       return new Response("Missing DISCORD_WEBHOOK_URL", { status: 500 });
     }
-    const testContent = `@everyone �� ระบบบอทพร้อมทำงาน (Test Message)`;
+    const testContent = `@everyone 🤖 ระบบบอทดั้งเดิมพร้อมทำงาน\n` +
+      `⏰ อีก 10 นาที\nชื่อกิจกรรม: บุกคลังอาวุธ - แก๊ง\n\n` +
+      `เวลาเริ่มกิจกรรม\nเวลา\n11:00 น.\n\n` +
+      formatFooter(getBangkokTime());
+    
     await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, testContent);
-    return new Response("Test message sent to Discord!", { status: 200 });
+    return new Response("Test message sent!", { status: 200 });
   },
 
-  // รองรับการทำงานตามเวลา Cron Trigger
   async scheduled(event, env, ctx) {
     if (!env.DISCORD_WEBHOOK_URL) return;
 
     const now = getBangkokTime();
     const currentTotalMinutes = now.getHours() * 60 + now.getMinutes();
 
-    for (const [eventTime, eventName] of EVENTS) {
+    for (let i = 0; i < EVENTS.length; i++) {
+      const [eventTime, eventName] = EVENTS[i];
+      const nextEvent = EVENTS[i + 1] ? EVENTS[i + 1][0] : "จบกิจกรรมวันนี้";
+      
       const [eventHours, eventMinutes] = eventTime.split(':').map(Number);
       const eventTotalMinutes = eventHours * 60 + eventMinutes;
       const diffMinutes = eventTotalMinutes - currentTotalMinutes;
 
       if (diffMinutes === 10 || diffMinutes === 3) {
-        const content = `@everyone ⏰ อีก ${diffMinutes} นาที\n**${eventName}**\nเวลาเริ่ม ${eventTime} น.`;
+        const content = `@everyone ⏰ อีก ${diffMinutes} นาที\n` +
+          `**${eventName}**\n\n` +
+          `**เวลาเริ่มกิจกรรม**\n` +
+          `**เวลา**\n` +
+          `${eventTime} น.\n\n` +
+          `ถัดไป: ${nextEvent}\n` +
+          formatFooter(now);
+
         await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, content);
       }
     }

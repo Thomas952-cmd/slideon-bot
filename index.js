@@ -3,22 +3,26 @@ const EVENTS = [
   ["11:20", "โดรนส่งของ (ไม่ธรรมดา)"],
   ["12:00", "ปล้นท่าเรือ"],
   ["12:20", "บุกปล้นตู้เอทีเอ็ม"],
+  ["12:20", "ฉกรถ"],
   ["13:00", "บุกคลังอาวุธ - แก๊ง"],
   ["14:00", "ปล้นท่าเรือ"],
   ["14:20", "โดรนส่งของ (หายาก)"],
-  ["14:40", "บุกปล้นตู้เอทีเอ็ม"],
   ["15:00", "บุกคลังอาวุธ - แก๊ง"],
   ["16:00", "ปล้นท่าเรือ"],
   ["16:25", "บุกปล้นตู้เอทีเอ็ม"],
   ["17:00", "บุกคลังอาวุธ - แก๊ง"],
+  ["18:00", "ตกปลาตัวใหญ่ - ท่าเรือซานตามอนิกา"],
   ["18:00", "ปล้นท่าเรือ"],
   ["18:20", "โดรนส่งของ (อีปิก)"],
   ["19:00", "บุกคลังอาวุธ - แก๊ง"],
   ["20:00", "ปล้นท่าเรือ"],
   ["20:20", "โดรนส่งของ (หายาก)"],
   ["21:00", "บุกคลังอาวุธ - แก๊ง"],
+  ["21:00", "ปล้นท่าเรือ"],
+  ["21:20", "โดรนส่งของ (อีปิก)"],
   ["22:00", "ปล้นท่าเรือ"],
   ["22:20", "โดรนส่งของ (ตำนาน)"],
+  ["22:20", "โดรนส่งของ (ไม่ธรรมดา)"],
   ["23:20", "โดรนส่งของ (ไม่ธรรมดา)"]
 ];
 
@@ -86,7 +90,7 @@ export default {
       `⏰ กิจกรรมถัดไป: **${nextEvent.name}**\n` +
       `เหลือเวลาอีก: **${diffMinutes} นาที** (เริ่ม ${nextEvent.time} น.)\n\n` +
       formatFooter(now);
-    
+
     await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, content, '🤖 กิจกรรมถัดไป');
     return new Response("Next event notification sent!", { status: 200 });
   },
@@ -100,7 +104,7 @@ export default {
     for (let i = 0; i < EVENTS.length; i++) {
       const [eventTime, eventName] = EVENTS[i];
       const nextEvent = EVENTS[i + 1] ? EVENTS[i + 1][0] : "จบกิจกรรมวันนี้";
-      
+
       const [eventHours, eventMinutes] = eventTime.split(':').map(Number);
       const eventTotalMinutes = eventHours * 60 + eventMinutes;
       const diffMinutes = eventTotalMinutes - currentTotalMinutes;

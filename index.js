@@ -109,9 +109,8 @@ export default {
       const eventTotalMinutes = eventHours * 60 + eventMinutes;
       const diffMinutes = eventTotalMinutes - currentTotalMinutes;
 
-      if ([10, 5, 4, 3, 2, 1].includes(diffMinutes)) {
-        const tagEveryone = [10, 5].includes(diffMinutes) ? '@everyone ' : '';
-        const content = `${tagEveryone}⏰ อีก ${diffMinutes} นาที\n` +
+      if ([10, 5].includes(diffMinutes)) {
+        const content = `⏰ อีก ${diffMinutes} นาที\n` +
           `**${eventName}**\n\n` +
           `**เวลาเริ่มกิจกรรม**\n` +
           `**เวลา**\n` +

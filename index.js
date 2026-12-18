@@ -88,38 +88,4 @@ export default {
 
     const content = `🤖 ระบบบอทพร้อมทำงาน\n` +
       `⏰ กิจกรรมถัดไป: **${nextEvent.name}**\n` +
-      `เหลือเวลาอีก: **${diffMinutes} นาที** (เริ่ม ${nextEvent.time} น.)\n\n` +
-      formatFooter(now);
-
-    await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, content, '🤖 กิจกรรมถัดไป');
-    return new Response("Next event notification sent!", { status: 200 });
-  },
-
-  async scheduled(event, env, ctx) {
-    if (!env.DISCORD_WEBHOOK_URL) return;
-
-    const now = getBangkokTime();
-    const currentTotalMinutes = now.getHours() * 60 + now.getMinutes();
-
-    for (let i = 0; i < EVENTS.length; i++) {
-      const [eventTime, eventName] = EVENTS[i];
-      const nextEvent = EVENTS[i + 1] ? EVENTS[i + 1][0] : "จบกิจกรรมวันนี้";
-
-      const [eventHours, eventMinutes] = eventTime.split(':').map(Number);
-      const eventTotalMinutes = eventHours * 60 + eventMinutes;
-      const diffMinutes = eventTotalMinutes - currentTotalMinutes;
-
-      if ([10, 5].includes(diffMinutes)) {
-        const content = `⏰ อีก ${diffMinutes} นาที\n` +
-          `**${eventName}**\n\n` +
-          `**เวลาเริ่มกิจกรรม**\n` +
-          `**เวลา**\n` +
-          `${eventTime} น.\n\n` +
-          `ถัดไป: ${nextEvent}\n` +
-          formatFooter(now);
-
-        await sendDiscordMessage(env.DISCORD_WEBHOOK_URL, content, `⏰ อีก ${diffMinutes} นาที`);
-      }
-    }
-  }
-};
+      `เหลือเวลาอีก: **${diffMinutes
